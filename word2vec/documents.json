@@ -1,0 +1,23 @@
+
+[
+  {
+    "id": 1,
+    "text": "How does JavaScript work?"
+  },
+  {
+    "id": 2,
+    "text": "Which animal plays in the garden?"
+  },
+  {
+    "id": 3,
+    "text": "An operating system manages hardware resources and provides abstractions that allow applications to execute. Processes represent running programs, while threads are execution units within processes. Virtual memory provides each process with an isolated address space, mapping virtual addresses to physical memory through page tables. Demand paging loads memory pages when they are needed. The operating system also manages scheduling, synchronization, deadlocks, interrupts, system calls, and file systems."
+  },
+  {
+    "id": 4,
+    "text": "What is a programming language?"
+  },
+  {
+    "id": 5,
+    "text": "How does a prince become king?"
+  }
+]

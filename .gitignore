@@ -1,0 +1,8 @@
+node_modules/
+vectordb/data/
+*.tmp
+*.stale.json
+*.backup.json
+.env
+.env.*
+*.log

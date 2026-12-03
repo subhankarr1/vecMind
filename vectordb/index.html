@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>subh vectordb</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ───────── tokens ───────── */
+        :root {
+            --bg: #E9ECF4;
+            --surface: #FFFFFF;
+            --surface-2: #F4F6FB;
+            --surface-3: #EBEEF6;
+            --line: #E1E5F0;
+            --ink: #141833;
+            --ink-2: #575E7E;
+            --ink-3: #8E95B1;
+            --accent: #4C5BF5;
+            --accent-2: #6E7CFF;
+            --accent-ink: #FFFFFF;
+            --accent-soft: rgba(76, 91, 245, .10);
+            --green: #17986A;
+            --red: #E0405F;
+            --muted: var(--ink-3);
+            --c-cs: #0F9FC4;
+            --c-math: #8B5CF6;
+            --c-food: #F08C00;
+            --c-sports: #1FA971;
+            --c-doc: #E5486B;
+            --c-default: #8E95B1;
+            --b1: #E0405F;
+            --b2: #0F9FC4;
+            --b3: #8B5CF6;
+            --cv-grid: rgba(20, 24, 51, .06);
+            --cv-axis: rgba(20, 24, 51, .35);
+            --cv-title: rgba(20, 24, 51, .55);
+            --cv-link: rgba(76, 91, 245, .45);
+            --cv-glow: 2e;
+            --cv-glowhit: 5c;
+            --shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 1px 2px rgba(20, 24, 51, .05), 0 12px 32px -14px rgba(20, 24, 51, .18);
+            --shadow-sm: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 1px 2px rgba(20, 24, 51, .08), 0 4px 10px -4px rgba(20, 24, 51, .12);
+            --spring: cubic-bezier(.34, 1.56, .64, 1);
+            color-scheme: light;
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root {
+                --bg: #0C0E17;
+                --surface: #151826;
+                --surface-2: #1B1F31;
+                --surface-3: #222740;
+                --line: #272C45;
+                --ink: #EEF0FA;
+                --ink-2: #A4AAC6;
+                --ink-3: #6F7696;
+                --accent: #7B86FF;
+                --accent-2: #98A1FF;
+                --accent-ink: #0C0E17;
+                --accent-soft: rgba(123, 134, 255, .14);
+                --green: #4FD1A1;
+                --red: #FF7792;
+                --c-cs: #35C6EA;
+                --c-math: #B197FF;
+                --c-food: #FFB84D;
+                --c-sports: #4FD99E;
+                --c-doc: #FF7A98;
+                --c-default: #6F7696;
+                --b1: #FF7792;
+                --b2: #35C6EA;
+                --b3: #B197FF;
+                --cv-grid: rgba(238, 240, 250, .06);
+                --cv-axis: rgba(238, 240, 250, .35);
+                --cv-title: rgba(238, 240, 250, .5);
+                --cv-link: rgba(152, 161, 255, .55);
+                --cv-glow: 55;
+                --cv-glowhit: 99;
+                --shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 0 0 1px rgba(255, 255, 255, .02), 0 16px 40px -18px rgba(0, 0, 0, .6);
+                --shadow-sm: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 4px 12px -4px rgba(0, 0, 0, .5);
+                color-scheme: dark;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 12px;
+            overflow: hidden;
+            font-feature-settings: 'tnum';
+            -webkit-font-smoothing: antialiased
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px
+        }
+
+        /* ───────── header ───────── */
+        header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 44px;
+            padding: 0 6px;
+            flex-shrink: 0
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, var(--accent-2), var(--accent));
+            display: grid;
+            place-items: center;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 6px 14px -6px var(--accent)
+        }
+
+        header h1 {
+            font-size: 16px;
+            font-weight: 650;
+            letter-spacing: -.015em;
+            margin-right: 6px
+        }
+
+        .badge {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--ink-2);
+            box-shadow: var(--shadow-sm)
+        }
+
+        .badge.hl {
+            color: var(--accent);
+            background: var(--accent-soft);
+            box-shadow: none
+        }
+
+        .badge.ok {
+            color: var(--green);
+            background: color-mix(in srgb, var(--green) 12%, var(--surface));
+            box-shadow: none
+        }
+
+        .badge.err {
+            color: var(--red);
+            background: color-mix(in srgb, var(--red) 12%, var(--surface));
+            box-shadow: none
+        }
+
+        #statsLabel {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--ink-2);
+            background: var(--surface);
+            padding: 5px 12px;
+            border-radius: 999px;
+            box-shadow: var(--shadow-sm)
+        }
+
+        #conn {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--ink-3)
+        }
+
+        #conn.on {
+            background: var(--green);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent)
+        }
+
+        #conn.off {
+            background: var(--red);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent)
+        }
+
+        /* ───────── layout ───────── */
+        .layout {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            min-height: 0
+        }
+
+        .left-panel,
+        .right-panel,
+        .center-panel {
+            background: var(--surface);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line)
+        }
+
+        .left-panel {
+            width: 276px;
+            flex-shrink: 0;
+            overflow-y: auto;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px
+        }
+
+        .right-panel {
+            width: 384px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .center-panel {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0/22px 22px, var(--surface)
+        }
+
+        #scatter {
+            display: block;
+            width: 100%;
+            height: 100%
+        }
+
+        .hint {
+            position: absolute;
+            right: 18px;
+            bottom: 14px;
+            font-size: 12px;
+            color: var(--ink-3);
+            pointer-events: none
+        }
+
+        .legend {
+            position: absolute;
+            left: 16px;
+            bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-width: 70%
+        }
+
+        .leg-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--ink-2);
+            background: var(--surface);
+            padding: 4px 10px 4px 8px;
+            border-radius: 999px;
+            box-shadow: var(--shadow-sm)
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        /* ───────── typography helpers ───────── */
+        .sec {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-2);
+            margin-bottom: 9px;
+            letter-spacing: .005em
+        }
+
+        .empty {
+            color: var(--ink-3);
+            font-size: 13px;
+            line-height: 1.55;
+            padding: 14px;
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            text-align: center
+        }
+
+        /* ───────── controls ───────── */
+        input[type=text],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s, background .15s
+        }
+
+        input[type=text]::placeholder,
+        textarea::placeholder {
+            color: var(--ink-3)
+        }
+
+        input[type=text]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: 0 0 0 4px var(--accent-soft)
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 104px;
+            line-height: 1.55
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            padding-right: 34px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E95B1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center
+        }
+
+        select option {
+            background: var(--surface);
+            color: var(--ink)
+        }
+
+        input[type=range] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--surface-3);
+            border: none;
+            padding: 0;
+            outline: none
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            cursor: grab;
+            transition: transform .2s var(--spring)
+        }
+
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+            cursor: grabbing
+        }
+
+        input[type=range]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            cursor: grab
+        }
+
+        button {
+            width: 100%;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 550;
+            transition: transform .25s var(--spring), box-shadow .2s, background .15s, opacity .15s
+        }
+
+        button:active {
+            transform: scale(.97)
+        }
+
+        .btn-p {
+            color: var(--accent-ink);
+            background: linear-gradient(180deg, var(--accent-2), var(--accent));
+            box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 0 0 1px color-mix(in srgb, var(--accent) 80%, #000), 0 8px 18px -8px var(--accent)
+        }
+
+        .btn-p:hover {
+            box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 0 0 1px color-mix(in srgb, var(--accent) 80%, #000), 0 10px 22px -8px var(--accent);
+            transform: translateY(-1px)
+        }
+
+        .btn-s {
+            background: var(--surface);
+            color: var(--ink);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--line)
+        }
+
+        .btn-s:hover {
+            background: var(--surface-2)
+        }
+
+        .btn-g {
+            background: var(--accent-soft);
+            color: var(--accent);
+            box-shadow: none
+        }
+
+        .btn-g:hover {
+            background: color-mix(in srgb, var(--accent) 18%, transparent)
+        }
+
+        button:disabled {
+            opacity: .55;
+            cursor: wait;
+            transform: none
+        }
+
+        .algo-row,
+        .tabs {
+            display: flex;
+            gap: 3px;
+            background: var(--surface-3);
+            padding: 3px;
+            border-radius: 14px
+        }
+
+        .algo-btn,
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 7px 6px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 550;
+            color: var(--ink-2);
+            cursor: pointer;
+            user-select: none;
+            transition: color .15s, background .15s, box-shadow .2s
+        }
+
+        .algo-btn:hover,
+        .tab:hover {
+            color: var(--ink)
+        }
+
+        .algo-btn.on,
+        .tab.on {
+            background: var(--surface);
+            color: var(--ink);
+            box-shadow: var(--shadow-sm)
+        }
+
+        .tabs {
+            margin: 14px 14px 0
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px
+        }
+
+        .chip {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            color: var(--ink-2);
+            cursor: pointer;
+            transition: transform .25s var(--spring), color .15s, border-color .15s
+        }
+
+        .chip:hover {
+            color: var(--accent);
+            border-color: var(--accent)
+        }
+
+        .chip:active {
+            transform: scale(.94)
+        }
+
+        /* ───────── right panel ───────── */
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px;
+            flex-direction: column;
+            gap: 22px
+        }
+
+        .tab-content.on {
+            display: flex
+        }
+
+        .lat-big {
+            font-size: 38px;
+            font-weight: 650;
+            letter-spacing: -.03em;
+            line-height: 1.1;
+            color: var(--ink)
+        }
+
+        .lat-sub {
+            font-size: 13px;
+            color: var(--ink-3);
+            margin-top: 4px
+        }
+
+        .results,
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .rcard,
+        .dcard {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 12px 14px;
+            animation: rise .35s var(--spring)
+        }
+
+        .rcard {
+            border-left: 4px solid var(--c, var(--line))
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(6px) scale(.985)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .rrank {
+            font-size: 12px;
+            color: var(--ink-3);
+            margin-bottom: 2px
+        }
+
+        .rmeta {
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 10px
+        }
+
+        .sim {
+            height: 4px;
+            background: var(--surface-3);
+            border-radius: 999px;
+            margin-bottom: 10px;
+            overflow: hidden
+        }
+
+        .sim i {
+            display: block;
+            height: 100%;
+            background: var(--c);
+            border-radius: 999px
+        }
+
+        .rfoot {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .rcat {
+            font-size: 12px;
+            font-weight: 550;
+            padding: 2px 9px;
+            border-radius: 999px
+        }
+
+        .rdist {
+            font-size: 12px;
+            color: var(--ink-3);
+            flex: 1;
+            text-align: right
+        }
+
+        .del {
+            width: auto;
+            padding: 3px 9px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--red);
+            border: 1px solid color-mix(in srgb, var(--red) 30%, transparent)
+        }
+
+        .del:hover {
+            background: color-mix(in srgb, var(--red) 12%, transparent)
+        }
+
+        .bench {
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .brow {
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        .blabel {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 500
+        }
+
+        .btrack,
+        .ltrack {
+            height: 8px;
+            background: var(--surface-3);
+            border-radius: 999px;
+            overflow: hidden
+        }
+
+        .bfill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width .6s var(--spring)
+        }
+
+        .layers {
+            display: flex;
+            flex-direction: column;
+            gap: 7px
+        }
+
+        .lrow {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 12px
+        }
+
+        .lnum {
+            width: 22px;
+            text-align: right;
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        .ltrack {
+            flex: 1;
+            height: 6px
+        }
+
+        .lfill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
+            opacity: .8;
+            transition: width .4s
+        }
+
+        .lcount {
+            min-width: 86px;
+            text-align: right;
+            color: var(--ink-3)
+        }
+
+        #vecCvs {
+            display: block;
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 14px
+        }
+
+        .dcard-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px
+        }
+
+        .dcard-preview {
+            font-size: 12.5px;
+            color: var(--ink-2);
+            line-height: 1.5;
+            margin-bottom: 8px
+        }
+
+        .dcard-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--ink-3)
+        }
+
+        .ollama-status {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--ink-2)
+        }
+
+        .ollama-status.ok {
+            border-color: color-mix(in srgb, var(--green) 35%, var(--line))
+        }
+
+        .ollama-status.err {
+            border-color: color-mix(in srgb, var(--red) 35%, var(--line))
+        }
+
+        .chat-history {
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .chat-q {
+            background: var(--accent);
+            color: var(--accent-ink);
+            border-radius: 18px 18px 6px 18px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            align-self: flex-end;
+            max-width: 90%;
+            animation: rise .3s var(--spring)
+        }
+
+        .chat-a {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 18px 18px 18px 6px;
+            padding: 14px;
+            animation: rise .3s var(--spring)
+        }
+
+        .chat-a-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 6px
+        }
+
+        .chat-a-text {
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap
+        }
+
+        .chat-ctx {
+            margin-top: 12px;
+            border-top: 1px solid var(--line);
+            padding-top: 10px
+        }
+
+        .chat-ctx-label {
+            font-size: 12px;
+            color: var(--ink-3);
+            margin-bottom: 6px
+        }
+
+        .ctx-chip {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin: 2px 4px 2px 0;
+            background: var(--accent-soft);
+            color: var(--accent);
+            cursor: pointer;
+            transition: transform .25s var(--spring)
+        }
+
+        .ctx-chip:active {
+            transform: scale(.95)
+        }
+
+        .ctx-expand {
+            display: none;
+            font-size: 12.5px;
+            color: var(--ink-2);
+            line-height: 1.55;
+            margin: 6px 0;
+            padding: 10px 12px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px
+        }
+
+        .thinking {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            color: var(--ink-3)
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--surface-3);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin .7s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .typing::after {
+            content: '▍';
+            color: var(--accent);
+            animation: blink 1s step-end infinite
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0
+            }
+        }
+
+        #tip {
+            position: fixed;
+            display: none;
+            background: var(--ink);
+            color: var(--surface);
+            border-radius: 12px;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            pointer-events: none;
+            max-width: 240px;
+            z-index: 200;
+            line-height: 1.45;
+            box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .4)
+        }
+
+        #toasts {
+            position: fixed;
+            right: 20px;
+            top: 68px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 300
+        }
+
+        .toast {
+            background: var(--surface);
+            color: var(--ink);
+            border-radius: 14px;
+            padding: 10px 16px 10px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--accent);
+            animation: rise .35s var(--spring);
+            max-width: 320px
+        }
+
+        .toast.err {
+            border-left-color: var(--red)
+        }
+
+        .toast.ok {
+            border-left-color: var(--green)
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface-3);
+            border-radius: 999px;
+            border: 2px solid var(--surface)
+        }
+
+        @media(max-width:1100px) {
+            .right-panel {
+                width: 330px
+            }
+
+            .left-panel {
+                width: 236px
+            }
+        }
+
+        @media(max-width:860px) {
+            body {
+                overflow: auto;
+                height: auto
+            }
+
+            .layout {
+                flex-direction: column
+            }
+
+            .left-panel,
+            .right-panel {
+                width: auto
+            }
+
+            .center-panel {
+                min-height: 420px
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff"
+                stroke-width="2" stroke-linecap="round">
+                <circle cx="6" cy="7" r="2.2" fill="#fff" />
+                <circle cx="18" cy="6" r="2.2" fill="#fff" />
+                <circle cx="12" cy="18" r="2.2" fill="#fff" />
+                <path d="M7.6 8.2 11 16M16.6 7.8 13.2 16M8 7h8" opacity=".7" />
+            </svg></div>
+        <h1>subh vectordb</h1>
+        <span class="badge hl">HNSW</span><span class="badge">KD-tree</span><span class="badge">Brute force</span>
+        <span class="badge" id="embedBadge">Word2Vec…</span>
+        <span id="statsLabel"><span id="conn"></span><span id="statsText">connecting…</span></span>
+    </header>
+
+    <div class="layout">
+        <aside class="left-panel">
+            <div>
+                <div class="sec">Search the demo vectors</div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    <input type="text" id="qInput" placeholder="football, tennis, chess…  (press /)">
+                    <button class="btn-p" onclick="runSearch()">Search</button>
+                </div>
+                <div class="chips" id="chips"></div>
+            </div>
+            <div>
+                <div class="sec">Algorithm</div>
+                <div class="algo-row">
+                    <div class="algo-btn on" data-algo="hnsw" onclick="setAlgo(this)">HNSW</div>
+                    <div class="algo-btn" data-algo="kdtree" onclick="setAlgo(this)">KD-tree</div>
+                    <div class="algo-btn" data-algo="bruteforce" onclick="setAlgo(this)">Brute</div>
+                </div>
+            </div>
+            <div>
+                <div class="sec">Distance metric</div>
+                <select id="metric">
+                    <option value="cosine">Cosine similarity</option>
+                    <option value="euclidean">Euclidean distance</option>
+                    <option value="manhattan">Manhattan distance</option>
+                </select>
+            </div>
+            <div>
+                <div class="sec">Results to return: <span id="kLabel">5</span></div>
+                <input type="range" id="kSlider" min="1" max="10" value="5" oninput="kLabel.textContent=this.value">
+            </div>
+            <div>
+                <div class="sec">Add a demo vector</div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    <input type="text" id="addMeta" placeholder="Description">
+                    <select id="addCat">
+                        <option value="cs">CS / Algorithms</option>
+                        <option value="math">Mathematics</option>
+                        <option value="food">Food &amp; Cooking</option>
+                        <option value="sports">Sports &amp; Games</option>
+                    </select>
+                    <button class="btn-s" onclick="addVector()">Add vector</button>
+                </div>
+            </div>
+            <div>
+                <div class="sec">Speed test</div>
+                <button class="btn-s" onclick="runBenchmark()">Compare all algorithms</button>
+            </div>
+        </aside>
+
+        <main class="center-panel">
+            <canvas id="scatter"></canvas>
+            <div class="legend">
+                <div class="leg-row">
+                    <div class="dot" style="background:var(--c-sports)"></div>Sports
+                </div>
+                <div class="leg-row">
+                    <div class="dot" style="background:var(--c-doc)"></div>Documents
+                </div>
+            </div>
+            <div class="hint">Hover a point for details. Search to light up its neighbours.</div>
+        </main>
+
+        <aside class="right-panel">
+            <div class="tabs">
+                <div class="tab on" onclick="switchTab('search')">Search</div>
+                <div class="tab" onclick="switchTab('docs')">Documents</div>
+                <div class="tab" onclick="switchTab('rag')">Ask AI</div>
+            </div>
+
+            <div class="tab-content on" id="tab-search">
+                <div>
+                    <div class="sec">Search time</div>
+                    <div class="lat-big" id="latBig">—</div>
+                    <div class="lat-sub" id="latSub">No query yet</div>
+                </div>
+                <div>
+                    <div class="sec">Closest matches</div>
+                    <div class="results" id="results">
+                        <div class="empty">Run a search, or tap an example on the left.</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="sec">Query vector (16 dimensions)</div>
+                    <canvas id="vecCvs" height="76"></canvas>
+                </div>
+                <div id="benchSec" style="display:none">
+                    <div class="sec">Algorithm comparison</div>
+                    <div class="bench" id="benchBars"></div>
+                </div>
+                <div>
+                    <div class="sec">HNSW graph layers</div>
+                    <div class="layers" id="layers">
+                        <div class="empty">Loading…</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-docs">
+                <div>
+                    <div class="sec">Embedding and generation</div>
+                    <div class="ollama-status" id="modelStatus">Checking…</div>
+                </div>
+                <div>
+                    <div class="sec">Add a document</div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                        <input type="text" id="docTitle" placeholder="Document title">
+                        <textarea id="docText"
+                            placeholder="Paste notes, a textbook excerpt, or lecture content…&#10;&#10;Long text is split into overlapping chunks and embedded with your local Word2Vec model."></textarea>
+                        <button class="btn-g" id="insertDocBtn" onclick="insertDocument()">Embed &amp; insert</button>
+                        <div id="insertStatus" style="font-size:13px;color:var(--ink-3)"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="sec">Stored chunks (<span id="docCountLabel">0</span>)</div>
+                    <div class="doc-list" id="docList">
+                        <div class="empty">No documents yet. Add one above.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-rag">
+                <div>
+                    <div class="sec">Ask a question</div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                        <textarea id="ragQuestion" rows="3"
+                            placeholder="What is dynamic programming?&#10;Explain the main idea of my notes…"></textarea>
+                        <div style="display:flex;gap:8px">
+                            <select id="ragK" style="width:auto;flex-shrink:0">
+                                <option value="2">Top 2</option>
+                                <option value="3" selected>Top 3</option>
+                                <option value="5">Top 5</option>
+                            </select>
+                            <button class="btn-p" id="askBtn" onclick="askAI()" style="flex:1">Ask AI</button>
+                        </div>
+                        <div style="font-size:12px;color:var(--ink-3)">Press Ctrl+Enter to send. Answers draw on your
+                            inserted documents.</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="sec">Conversation</div>
+                    <div class="chat-history" id="chatHistory">
+                        <div class="empty">Ask a question about your documents to start.</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="tip"></div>
+    <div id="toasts"></div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const API = location.protocol === 'file:' ||
+            (['localhost', '127.0.0.1'].includes(location.hostname) && location.port !== '8080')
+            ? 'http://localhost:8080'
+            : '';
+        const DIMS = 16;
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const fmtUs = us => us < 1000 ? us + ' μs' : (us / 1000).toFixed(2) + ' ms';
+        const jpost = (p, b) => fetch(API + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+
+        // ── theme colours (read from CSS so canvas follows light / dark) ──
+        const COL = {}, DIM_COL = new Array(16).fill('#888'), T = {};
+        function applyTheme() {
+            const s = getComputedStyle(document.documentElement), v = n => s.getPropertyValue(n).trim();
+            for (const k of ['cs', 'math', 'food', 'sports', 'doc', 'default']) COL[k] = v('--c-' + k);
+            ['cs', 'math', 'food', 'sports'].forEach((k, g) => { for (let i = 0; i < 4; i++) DIM_COL[g * 4 + i] = COL[k]; });
+            Object.assign(T, { grid: v('--cv-grid'), axis: v('--cv-axis'), title: v('--cv-title'), link: v('--cv-link'), halo: v('--surface'), star: v('--ink'), sub: v('--ink-2'), glow: v('--cv-glow'), glowHit: v('--cv-glowhit'), vecBg: v('--surface-2') });
+        }
+        applyTheme();
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); if (lastEmb) drawVecChart(lastEmb); });
+
+        let allItems = [], pcaPoints = [], projectEmbedding = null, hitIds = new Set(), queryPt = null, hoverItem = null, pulse = 0, selAlgo = 'hnsw', searchResults = [], docsCache = [], ctxN = 0;
+
+        function toast(msg, type = '') {
+            const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg;
+            $('toasts').appendChild(t); setTimeout(() => t.remove(), 3500);
+        }
+        function setConn(ok) { $('conn').className = ok ? 'on' : 'off'; if (!ok) $('statsText').textContent = 'server offline — run: node server.js'; }
+
+        function switchTab(name) {
+            document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('on', ['search', 'docs', 'rag'][i] === name));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('on'));
+            $('tab-' + name).classList.add('on');
+            if (name === 'docs') loadDocList();
+        }
+
+        // ── text → 16-D demo embedding ──
+        const KW = {
+            cs: ['algorithm', 'data', 'tree', 'graph', 'array', 'linked', 'hash', 'stack', 'queue', 'sort', 'binary', 'dynamic', 'programming', 'recursion', 'complexity', 'pointer', 'node', 'search', 'insert', 'bfs', 'dfs', 'heap', 'trie'],
+            math: ['calculus', 'matrix', 'probability', 'theorem', 'integral', 'derivative', 'linear', 'algebra', 'equation', 'function', 'prime', 'modular', 'combinatorics', 'permutation', 'eigenvalue', 'statistics', 'proof'],
+            food: ['food', 'pizza', 'sushi', 'ramen', 'pasta', 'recipe', 'cook', 'eat', 'restaurant', 'dish', 'ingredient', 'flavor', 'spice', 'noodle', 'bread', 'croissant', 'taco', 'fish', 'rice', 'soup'],
+            sports: ['sport', 'basketball', 'football', 'tennis', 'chess', 'swim', 'game', 'play', 'score', 'team', 'athlete', 'competition', 'match', 'tournament', 'olympic', 'dribble', 'tackle', 'serve']
+        };
+        function textToEmbedding(text) {
+            const ws = text.toLowerCase().split(/\s+/), s = { cs: 0, math: 0, food: 0, sports: 0 };
+            for (const w of ws) for (const [cat, kws] of Object.entries(KW)) for (const kw of kws) if (w.includes(kw) || kw.startsWith(w)) { s[cat] += 0.35; break; }
+            const mx = Math.max(...Object.values(s), 0.01), n = v => Math.min(v / mx * 0.88, 0.94), j = () => (Math.random() - .5) * .04;
+            const emb = new Array(16).fill(0.08);
+            const fill = (i, sc) => { if (sc < .01) return; const b = n(sc); emb[i] = Math.max(.05, b + j()); emb[i + 1] = Math.max(.05, b + j()); emb[i + 2] = Math.max(.05, b * .92 + j()); emb[i + 3] = Math.max(.05, b * .87 + j()); };
+            fill(0, s.cs); fill(4, s.math); fill(8, s.food); fill(12, s.sports);
+            return emb;
+        }
+
+        // ── PCA (seeded, so the map doesn't reshuffle on every reload) ──
+        function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+        function pca2D(embs) {
+            const n = embs.length, d = embs[0].length, rnd = mulberry(7);
+            if (n < 2) return { points: embs.map(() => [0, 0]), project: () => [0, 0] };
+            const mean = new Array(d).fill(0); for (const e of embs) for (let i = 0; i < d; i++) mean[i] += e[i] / n;
+            const X = embs.map(e => e.map((v, i) => v - mean[i]));
+            const norm = v => Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+            const power = excl => {
+                let v = Array.from({ length: d }, () => rnd() - .5);
+                const strip = u => { if (excl) { const dot = u.reduce((s, x, i) => s + x * excl[i], 0); for (let i = 0; i < d; i++)u[i] -= dot * excl[i]; } return u };
+                v = strip(v); let nr = norm(v); v = v.map(x => x / nr);
+                for (let it = 0; it < 200; it++) {
+                    const Xv = X.map(r => r.reduce((s, x, j) => s + x * v[j], 0)), nv = new Array(d).fill(0);
+                    for (let k = 0; k < n; k++) for (let j = 0; j < d; j++) nv[j] += X[k][j] * Xv[k];
+                    strip(nv); nr = norm(nv); if (nr < 1e-10) break;
+                    const prev = v; v = nv.map(x => x / nr);
+                    if (v.reduce((s, x, i) => s + (x - prev[i]) ** 2, 0) < 1e-12) break;
+                }
+                return v;
+            };
+            const p1 = power(null), p2 = power(p1);
+            const project = e => {
+                const x = e.map((v, i) => v - mean[i]);
+                return [x.reduce((s, v, i) => s + v * p1[i], 0), x.reduce((s, v, i) => s + v * p2[i], 0)];
+            };
+            return { points: embs.map(project), project };
+        }
+
+        // ── scatter plot (HiDPI-aware) ──
+        const sc = $('scatter'), ctx = sc.getContext('2d');
+        let cw = 1, ch = 1, bounds = { minX: -1, maxX: 1, minY: -1, maxY: 1 };
+        function resize() {
+            const r = sc.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+            cw = r.width; ch = r.height; sc.width = cw * dpr; sc.height = ch * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', () => { resize(); if (queryText) drawVecChart(lastEmb); });
+        const w2c = (wx, wy) => { const P = 70, rx = bounds.maxX - bounds.minX || 1, ry = bounds.maxY - bounds.minY || 1; return [P + ((wx - bounds.minX) / rx) * (cw - 2 * P), ch - P - ((wy - bounds.minY) / ry) * (ch - 2 * P)]; };
+        let queryText = '', lastEmb = null;
+        function updateBounds() {
+            const points = pcaPoints.map(p => ({ x: p.x, y: p.y }));
+            if (queryPt) points.push(queryPt);
+            if (!points.length) return;
+            let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+            for (const p of points) {
+                x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x);
+                y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+            }
+            const px = (x1 - x0) * .18 || .1, py = (y1 - y0) * .18 || .1;
+            bounds = { minX: x0 - px, maxX: x1 + px, minY: y0 - py, maxY: y1 + py };
+        }
+        function setQueryPoint(embedding) {
+            if (!projectEmbedding) {
+                queryPt = null;
+                updateBounds();
+                return;
+            }
+            const [x, y] = projectEmbedding(embedding);
+            queryPt = { x, y };
+            updateBounds();
+        }
+
+        function label(text, x, y, col) {
+            ctx.font = '500 12px Geist,system-ui,sans-serif'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = T.halo; ctx.strokeText(text, x, y); ctx.fillStyle = col; ctx.fillText(text, x, y);
+        }
+        function drawFrame() {
+            ctx.clearRect(0, 0, cw, ch);
+            ctx.strokeStyle = T.grid; ctx.lineWidth = 1;
+            for (let i = 0; i <= 8; i++) {
+                const tx = 70 + (i / 8) * (cw - 140), ty = 70 + (i / 8) * (ch - 140);
+                ctx.beginPath(); ctx.moveTo(tx, 70); ctx.lineTo(tx, ch - 70); ctx.stroke(); ctx.beginPath(); ctx.moveTo(70, ty); ctx.lineTo(cw - 70, ty); ctx.stroke();
+            }
+            ctx.fillStyle = T.axis; ctx.font = '500 12px Geist,system-ui,sans-serif';
+            ctx.fillText('PC₁ →', cw / 2 - 20, ch - 62); ctx.save(); ctx.translate(48, ch / 2 + 20); ctx.rotate(-Math.PI / 2); ctx.fillText('PC₂ →', 0, 0); ctx.restore();
+            ctx.font = '600 14px Geist,system-ui,sans-serif'; ctx.fillStyle = T.title; ctx.fillText('Semantic map (2D PCA)', 24, 36);
+
+            if (queryPt && hitIds.size) {
+                const [qx, qy] = w2c(queryPt.x, queryPt.y);
+                for (const pt of pcaPoints) if (hitIds.has(pt.item.id)) {
+                    const [px, py] = w2c(pt.x, pt.y); ctx.strokeStyle = T.link; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
+                    ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
+                }
+            }
+            const labels = [];
+            for (const pt of pcaPoints) {
+                const [cx, cy] = w2c(pt.x, pt.y), col = COL[pt.item.category] || COL.default, hit = hitIds.has(pt.item.id), r = hit ? 9 : 6;
+                const dim = hitIds.size && !hit ? .3 : 1;
+                ctx.globalAlpha = dim;
+                if (hit) { ctx.beginPath(); ctx.arc(cx, cy, r + 7 + Math.sin(pulse) * 3, 0, 6.283); ctx.strokeStyle = col + '77'; ctx.lineWidth = 1.5; ctx.stroke(); }
+                const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 3); g.addColorStop(0, col + (hit ? T.glowHit : T.glow)); g.addColorStop(1, col + '00');
+                ctx.beginPath(); ctx.arc(cx, cy, r * 3, 0, 6.283); ctx.fillStyle = g; ctx.fill();
+                ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fillStyle = col; ctx.fill();
+                ctx.lineWidth = 2; ctx.strokeStyle = T.halo; ctx.stroke();
+                ctx.globalAlpha = 1;
+                if (hit) labels.push([pt.item.metadata.split(':')[0].slice(0, 26), cx + r + 8, cy + 4, col]);
+                if (hoverItem && hoverItem.id === pt.item.id) { ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, 6.283); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); }
+            }
+            labels.forEach(l => label(...l));
+            if (queryPt) {
+                const [qx, qy] = w2c(queryPt.x, queryPt.y);
+                ctx.save(); ctx.translate(qx, qy); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.beginPath();
+                for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 5 : 13; i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+                ctx.closePath(); ctx.fillStyle = T.star; ctx.fill(); ctx.restore();
+                label('query', qx + 18, qy + 4, T.sub);
+            }
+            if (!pcaPoints.length) { ctx.fillStyle = T.title; ctx.font = '500 14px Geist,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Waiting for the VectorDB server…', cw / 2, ch / 2); ctx.textAlign = 'left'; }
+            pulse += 0.05; requestAnimationFrame(drawFrame);
+        }
+        sc.addEventListener('mousemove', e => {
+            const rect = sc.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+            hoverItem = null; let best = 18;
+            for (const pt of pcaPoints) { const [cx, cy] = w2c(pt.x, pt.y), d = Math.hypot(mx - cx, my - cy); if (d < best) { best = d; hoverItem = pt.item; } }
+            const tip = $('tip');
+            if (hoverItem) {
+                const col = COL[hoverItem.category] || COL.default; tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY - 8) + 'px';
+                tip.innerHTML = `<span style="color:${col};font-weight:600">${esc(hoverItem.category)}</span><br>${esc(hoverItem.metadata)}`;
+            }
+            else tip.style.display = 'none';
+        });
+        sc.addEventListener('mouseleave', () => { hoverItem = null; $('tip').style.display = 'none'; });
+
+        // ── demo items ──
+        async function loadItems() {
+            try {
+                allItems = await (await fetch(API + '/items')).json(); setConn(true);
+                if (allItems.length >= 2) {
+                    allItems.sort((a, b) => a.id - b.id);
+                    const projection = pca2D(allItems.map(v => v.embedding));
+                    projectEmbedding = projection.project;
+                    pcaPoints = allItems.map((item, i) => ({ x: projection.points[i][0], y: projection.points[i][1], item }));
+                } else {
+                    pcaPoints = [];
+                    projectEmbedding = null;
+                }
+                if (lastEmb) setQueryPoint(lastEmb);
+                else updateBounds();
+                $('statsText').textContent = allItems.length + ' vectors · ' + DIMS + ' dims';
+            } catch { setConn(false); }
+        }
+
+        function setAlgo(el) { document.querySelectorAll('.algo-btn').forEach(b => b.classList.remove('on')); el.classList.add('on'); selAlgo = el.dataset.algo; }
+
+        async function runSearch() {
+            const text = $('qInput').value.trim(); if (!text) return;
+            const emb = textToEmbedding(text), k = +$('kSlider').value, metric = $('metric').value;
+            try {
+                const data = await (await fetch(`${API}/search?v=${emb.join(',')}&k=${k}&metric=${metric}&algo=${selAlgo}`)).json();
+                if (data.error) return toast(data.error, 'err');
+                searchResults = data.results || []; hitIds = new Set(searchResults.map(r => r.id)); setQueryPoint(emb);
+                $('latBig').textContent = fmtUs(data.latencyUs || 0); $('latSub').textContent = selAlgo.toUpperCase() + '  ·  ' + metric + '  ·  k=' + k;
+                queryText = text; lastEmb = emb; renderResults(searchResults); drawVecChart(emb);
+            } catch { setConn(false); toast('Cannot reach server — is it running?', 'err'); }
+        }
+        $('qInput').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
+        document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('qInput').focus(); } });
+        $('chips').innerHTML = ['football', 'tennis match', 'chess strategy', 'swimming'].map(q => `<span class="chip">${q}</span>`).join('');
+        $('chips').onclick = e => { if (e.target.classList.contains('chip')) { $('qInput').value = e.target.textContent; runSearch(); } };
+
+        function renderResults(results) {
+            if (!results.length) { $('results').innerHTML = '<div class="empty">No results</div>'; return; }
+            const maxD = Math.max(...results.map(r => r.distance), 1e-9) * 1.15;
+            $('results').innerHTML = results.map((r, i) => {
+                const col = COL[r.category] || COL.default, pct = Math.max(4, (1 - r.distance / maxD) * 100);
+                return `<div class="rcard" style="--c:${col}" onmouseenter="hoverItem={id:${r.id}}" onmouseleave="hoverItem=null">
+<div class="rrank">Match ${i + 1}</div><div class="rmeta">${esc(r.metadata)}</div>
+<div class="sim"><i style="width:${pct}%"></i></div>
+<div class="rfoot"><span class="rcat" style="background:${col}1f;color:${col}">${esc(r.category || '')}</span>
+<span class="rdist">distance ${r.distance.toFixed(5)}</span><button class="del" onclick="deleteItem(${r.id})">Delete</button></div></div>`;
+            }).join('');
+        }
+
+        function drawVecChart(emb) {
+            const vc = $('vecCvs'), W = vc.parentElement.clientWidth, dpr = window.devicePixelRatio || 1;
+            vc.width = W * dpr; vc.height = 76 * dpr; vc.style.height = '76px'; const v = vc.getContext('2d'); v.setTransform(dpr, 0, 0, dpr, 0, 0);
+            v.clearRect(0, 0, W, 76); const bw = (W - 4) / DIMS;
+            for (let i = 0; i < DIMS; i++) {
+                const h = emb[i] * 52, x = 2 + i * bw + 2, w = bw - 4, y = 61 - h;
+                v.fillStyle = DIM_COL[i]; v.beginPath(); v.roundRect ? v.roundRect(x, y, w, Math.max(h, 2), 3) : v.rect(x, y, w, Math.max(h, 2)); v.fill();
+            }
+            v.font = '500 10px Geist,system-ui,sans-serif'; v.textAlign = 'center';
+            [['CS', 0, 'cs'], ['Math', 4, 'math'], ['Food', 8, 'food'], ['Sports', 12, 'sports']].forEach(([l, g, c]) => { v.fillStyle = COL[c]; v.fillText(l, 2 + (g + 2) * bw, 73); });
+        }
+
+        async function runBenchmark() {
+            const emb = textToEmbedding($('qInput').value.trim() || 'football strategy'), metric = $('metric').value;
+            try {
+                const d = await (await fetch(`${API}/benchmark?v=${emb.join(',')}&k=5&metric=${metric}`)).json();
+                $('benchSec').style.display = 'block'; const mx = Math.max(d.bruteforceUs, d.kdtreeUs, d.hnswUs, 1);
+                $('benchBars').innerHTML = [['Brute force', d.bruteforceUs, 'var(--b1)'], ['KD-tree', d.kdtreeUs, 'var(--b2)'], ['HNSW', d.hnswUs, 'var(--b3)']].map(([l, us, c]) =>
+                    `<div class="brow"><div class="blabel"><span style="color:${c}">${l}</span><span style="color:var(--ink-3)">${fmtUs(us)}</span></div><div class="btrack"><div class="bfill" style="width:${Math.max(us / mx * 100, 2)}%;background:${c}"></div></div></div>`).join('');
+                switchTab('search');
+            } catch { toast('Benchmark failed', 'err'); }
+        }
+
+        async function loadHNSW() {
+            try {
+                const d = await (await fetch(API + '/hnsw-info')).json(), maxN = d.nodesPerLayer[0] || 1;
+                $('layers').innerHTML = d.nodesPerLayer.map((c, l) => `<div class="lrow"><div class="lnum">L${l}</div><div class="ltrack"><div class="lfill" style="width:${Math.max(c / maxN * 100, 2)}%"></div></div><div class="lcount">${c} nodes · ${d.edgesPerLayer[l] || 0} edges</div></div>`).reverse().join('') || '<div class="empty">Empty</div>';
+            } catch { }
+        }
+
+        async function addVector() {
+            const meta = $('addMeta').value.trim(), cat = $('addCat').value; if (!meta) return toast('Enter a description first', 'err');
+            try {
+                await jpost('/insert', { metadata: meta, category: cat, embedding: textToEmbedding(meta + ' ' + cat) });
+                $('addMeta').value = ''; await loadItems(); loadHNSW(); toast('Vector added', 'ok');
+            } catch { toast('Could not add the vector', 'err'); }
+        }
+        async function deleteItem(id) {
+            try {
+                await fetch(`${API}/delete/${id}`, { method: 'DELETE' });
+                searchResults = searchResults.filter(r => r.id !== id); hitIds.delete(id); renderResults(searchResults); await loadItems(); loadHNSW();
+            } catch { }
+        }
+
+        // ── documents ──
+        async function checkModelStatus() {
+            try {
+                const d = await (await fetch(API + '/status')).json(), b = $('embedBadge'), box = $('modelStatus');
+                b.className = 'badge ok'; b.textContent = 'Word2Vec ready';
+                box.className = d.ollamaAvailable ? 'ollama-status ok' : 'ollama-status err';
+                box.innerHTML = `Embedding: <b style="color:var(--green)">Ready</b><br>Model: <b style="color:var(--ink)">${esc(d.embedModel)}</b><br>Dimensions: <b style="color:var(--ink)">${d.embedDims}D</b><br>Generation: <b style="color:${d.ollamaAvailable ? 'var(--green)' : 'var(--red)'}">${d.ollamaAvailable ? 'Ollama online' : 'Ollama offline'}</b><br>Model: <b style="color:var(--ink)">${esc(d.genModel)}</b><br>Stored chunks: <b style="color:var(--ink)">${d.docCount}</b>${d.ollamaAvailable ? '' : '<br><span style="color:var(--ink-3)">Install Ollama and run: ollama pull llama3.2</span>'}`;
+            } catch { }
+        }
+
+        async function insertDocument() {
+            const title = $('docTitle').value.trim(), text = $('docText').value.trim(), btn = $('insertDocBtn'), st = $('insertStatus');
+            if (!title || !text) { st.textContent = 'Add both a title and some text.'; return; }
+            btn.disabled = true; btn.textContent = 'Embedding…'; st.textContent = 'Embedding with your Word2Vec model…';
+            try {
+                const d = await (await jpost('/doc/insert', { title, text })).json();
+                if (d.error) { st.innerHTML = `<span style="color:var(--red)">${esc(d.error)}</span>`; }
+                else {
+                    st.innerHTML = `<span style="color:var(--green)">Added ${d.chunks} chunk(s) · ${d.dims}D embeddings</span>`;
+                    $('docTitle').value = ''; $('docText').value = '';
+                    // add a 16D stand-in so the document shows up on the map
+                    await jpost('/insert', { metadata: title, category: 'doc', embedding: textToEmbedding(title + ' ' + text) });
+                    await loadItems(); loadHNSW(); loadDocList(); checkModelStatus(); toast('Document added', 'ok');
+                }
+            } catch { st.innerHTML = '<span style="color:var(--red)">Server error. Check that the server is running.</span>'; }
+            btn.disabled = false; btn.textContent = 'Embed & insert';
+        }
+
+        async function loadDocList() {
+            try {
+                docsCache = await (await fetch(API + '/doc/list')).json(); $('docCountLabel').textContent = docsCache.length;
+                $('docList').innerHTML = docsCache.length ? docsCache.map(d => `<div class="dcard"><div class="dcard-title">${esc(d.title)}</div><div class="dcard-preview">${esc(d.preview)}</div>
+<div class="dcard-foot"><span>${d.words} words</span><button class="del" onclick="deleteDoc(${d.id})">Delete</button></div></div>`).join('')
+                    : '<div class="empty">No documents yet. Add one above.</div>';
+            } catch { }
+        }
+        const baseTitle = t => t.replace(/ \[\d+\/\d+\]$/, '');
+        async function deleteDoc(id) {
+            const doc = docsCache.find(d => d.id === id);
+            try {
+                await fetch(`${API}/doc/delete/${id}`, { method: 'DELETE' }); await loadDocList();
+                // remove the map point once no chunks of that document remain
+                if (doc && !docsCache.some(d => baseTitle(d.title) === baseTitle(doc.title))) {
+                    const v = allItems.find(i => i.category === 'doc' && i.metadata === baseTitle(doc.title));
+                    if (v) { await fetch(`${API}/delete/${v.id}`, { method: 'DELETE' }); await loadItems(); loadHNSW(); }
+                }
+                checkModelStatus();
+            } catch { }
+        }
+
+        // ── RAG ──
+        $('ragQuestion').addEventListener('keydown', e => { if (e.key === 'Enter' && e.ctrlKey) askAI(); });
+        async function highlightRag(question, k) {
+            setQueryPoint(textToEmbedding(question));
+            hitIds = new Set();
+            try {
+                const data = await (await jpost('/doc/search', { question, k })).json();
+                if (data.contexts?.length) {
+                    data.contexts.forEach(c => {
+                        const pt = pcaPoints.find(p => p.item.category === 'doc' && c.title.startsWith(p.item.metadata));
+                        if (pt) hitIds.add(pt.item.id);
+                    });
+                }
+            } catch { }
+        }
+        async function askAI() {
+            const question = $('ragQuestion').value.trim(); if (!question) return;
+            const k = +$('ragK').value, btn = $('askBtn'), hist = $('chatHistory');
+            btn.disabled = true; btn.textContent = 'Thinking…';
+            if (hist.querySelector('.empty')) hist.innerHTML = '';
+            const q = document.createElement('div'); q.className = 'chat-q'; q.textContent = question; hist.appendChild(q);
+            const think = document.createElement('div'); think.className = 'thinking'; think.innerHTML = '<div class="spinner"></div>Finding context and writing an answer…'; hist.appendChild(think);
+            $('tab-rag').scrollTop = $('tab-rag').scrollHeight;
+            highlightRag(question, k);
+            try {
+                const d = await (await jpost('/doc/ask', { question, k })).json(); think.remove();
+                const a = document.createElement('div'); a.className = 'chat-a';
+                if (d.error) a.innerHTML = `<div class="chat-a-label" style="color:var(--red)">Error</div><div class="chat-a-text" style="color:var(--red)">${esc(d.error)}</div>`;
+                else {
+                    const base = ctxN; ctxN += d.contexts.length;
+                    a.innerHTML = `<div class="chat-a-label">${esc(d.model || 'llm')}</div><div class="chat-a-text typing"></div>` +
+                        (d.contexts.length ? `<div class="chat-ctx"><div class="chat-ctx-label">Retrieved context (${d.contexts.length})</div>` +
+                            d.contexts.map((c, i) => `<span class="ctx-chip" onclick="toggleCtx(${base + i})">${i + 1}. ${esc(c.title)} · ${c.distance.toFixed(3)}</span><div class="ctx-expand" id="ctx-${base + i}">${esc(c.text)}</div>`).join('') + '</div>'
+                            : '<div class="chat-ctx"><div class="chat-ctx-label">No stored chunks matched. This answer comes from the model\'s own knowledge.</div></div>');
+                    hist.appendChild(a);
+                    const target = a.querySelector('.chat-a-text'), full = d.answer || ''; let i = 0;
+                    const timer = setInterval(() => {
+                        if (i >= full.length) { clearInterval(timer); target.classList.remove('typing'); return; }
+                        target.textContent += full.slice(i, i + 3); i += 3; $('tab-rag').scrollTop = $('tab-rag').scrollHeight;
+                    }, 16);
+                }
+                if (d.error) hist.appendChild(a);
+            } catch { think.remove(); toast('Server error — is the backend running?', 'err'); }
+            $('ragQuestion').value = ''; btn.disabled = false; btn.textContent = 'Ask AI';
+        }
+        function toggleCtx(i) { const el = $('ctx-' + i); el.style.display = el.style.display === 'block' ? 'none' : 'block'; }
+
+        // ── boot ──
+        resize(); drawFrame();
+        loadItems().then(loadHNSW); checkModelStatus();
+    </script>
+</body>
+
+</html>
